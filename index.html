@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초등학생 시장놀이 계산 체험</title>
+    <!-- Tailwind CSS for layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua for kid-friendly typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #f0f9ff;
+            user-select: none; /* 드래그 방지 */
+        }
+
+        /* 동전 디자인 */
+        .coin {
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 2px 4px 6px rgba(0,0,0,0.2);
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+            border: 2px solid #b0b0b0;
+        }
+        .coin:active { transform: scale(0.95); }
+        .coin-10 { background-color: #fce7b0; color: #8a6d3b; width: 50px; height: 50px; }
+        .coin-50 { background-color: #e0e0e0; color: #555; width: 55px; height: 55px; }
+        .coin-100 { background-color: #e0e0e0; color: #333; width: 65px; height: 65px; }
+        
+        /* 500원 특별 강조 (요청사항) */
+        .coin-500 { 
+            background-color: #e0e0e0; 
+            color: #333; 
+            width: 100px; /* 아주 크게 */
+            height: 100px; 
+            font-size: 1.5rem;
+            border: 4px solid #a0a0a0;
+            z-index: 10;
+        }
+
+        /* 지폐 디자인 */
+        .bill {
+            width: 120px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: transform 0.1s;
+        }
+        .bill:active { transform: scale(0.95); }
+        .bill-1000 { background-color: #6b8cce; }
+        .bill-5000 { background-color: #e08e79; }
+        .bill-10000 { background-color: #6bb36b; }
+
+        /* 물건 카드 */
+        .item-card {
+            transition: transform 0.2s;
+        }
+        .item-card:active {
+            transform: scale(0.95);
+        }
+
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- 헤더 -->
+    <header class="bg-yellow-400 p-4 shadow-md text-center z-20">
+        <h1 class="text-3xl text-white drop-shadow-md">🛒 즐거운 시장 놀이</h1>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        
+        <!-- 왼쪽: 상품 진열대 -->
+        <section class="w-1/2 p-4 bg-white overflow-y-auto border-r-4 border-dashed border-gray-300">
+            <h2 class="text-2xl mb-4 text-orange-500 text-center">무엇을 살까요?</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <!-- 사과 -->
+                <button onclick="addToCart('사과', 1000, '🍎')" class="item-card bg-red-100 p-4 rounded-2xl shadow border-2 border-red-200 flex flex-col items-center">
+                    <div class="text-6xl mb-2">🍎</div>
+                    <div class="text-xl font-bold text-gray-700">맛있는 사과</div>
+                    <div class="text-lg text-red-600 bg-white px-3 py-1 rounded-full mt-2 border border-red-200">1,000원</div>
+                </button>
+
+                <!-- 우유 -->
+                <button onclick="addToCart('우유', 800, '🥛')" class="item-card bg-blue-100 p-4 rounded-2xl shadow border-2 border-blue-200 flex flex-col items-center">
+                    <div class="text-6xl mb-2">🥛</div>
+                    <div class="text-xl font-bold text-gray-700">신선한 우유</div>
+                    <div class="text-lg text-blue-600 bg-white px-3 py-1 rounded-full mt-2 border border-blue-200">800원</div>
+                </button>
+
+                <!-- 빵 -->
+                <button onclick="addToCart('빵', 1500, '🥐')" class="item-card bg-yellow-100 p-4 rounded-2xl shadow border-2 border-yellow-200 flex flex-col items-center">
+                    <div class="text-6xl mb-2">🥐</div>
+                    <div class="text-xl font-bold text-gray-700">고소한 빵</div>
+                    <div class="text-lg text-yellow-600 bg-white px-3 py-1 rounded-full mt-2 border border-yellow-200">1,500원</div>
+                </button>
+
+                <!-- 아이스크림 -->
+                <button onclick="addToCart('아이스크림', 500, '🍦')" class="item-card bg-pink-100 p-4 rounded-2xl shadow border-2 border-pink-200 flex flex-col items-center">
+                    <div class="text-6xl mb-2">🍦</div>
+                    <div class="text-xl font-bold text-gray-700">아이스크림</div>
+                    <div class="text-lg text-pink-600 bg-white px-3 py-1 rounded-full mt-2 border border-pink-200">500원</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 오른쪽: 장바구니 및 계산대 -->
+        <section class="w-1/2 flex flex-col bg-gray-50">
+            
+            <!-- 장바구니 영역 -->
+            <div class="flex-1 p-4 overflow-y-auto">
+                <div class="bg-white rounded-xl shadow p-4 mb-4">
+                    <h3 class="text-xl text-center mb-2 text-gray-600 border-b pb-2">장바구니 목록</h3>
+                    <ul id="cart-list" class="space-y-2 min-h-[100px]">
+                        <li class="text-center text-gray-400 py-4">물건을 담아보세요!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 금액 표시 영역 -->
+            <div class="bg-white p-4 border-t border-gray-200 shadow-inner">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xl text-gray-600">내야 할 돈:</span>
+                    <span class="text-3xl font-bold text-red-500"><span id="total-price">0</span>원</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-xl text-gray-600">내가 낸 돈:</span>
+                    <span class="text-3xl font-bold text-blue-600"><span id="paid-amount">0</span>원</span>
+                </div>
+            </div>
+
+            <!-- 지갑 (돈 내는 곳) -->
+            <div class="bg-indigo-100 p-4 border-t border-indigo-200">
+                <h3 class="text-center text-indigo-800 mb-3 font-bold">지갑 (돈을 클릭해서 지불하세요)</h3>
+                
+                <!-- 지폐 -->
+                <div class="flex justify-center space-x-2 mb-4">
+                    <button onclick="addMoney(1000)" class="bill bill-1000">1,000원</button>
+                    <button onclick="addMoney(5000)" class="bill bill-5000">5,000원</button>
+                    <button onclick="addMoney(10000)" class="bill bill-10000">10,000원</button>
+                </div>
+
+                <!-- 동전 -->
+                <div class="flex justify-center items-end space-x-3 mb-2">
+                    <button onclick="addMoney(10)" class="coin coin-10">10</button>
+                    <button onclick="addMoney(50)" class="coin coin-50">50</button>
+                    <button onclick="addMoney(100)" class="coin coin-100">100</button>
+                    <!-- 요청하신 큰 500원 동전 -->
+                    <button onclick="addMoney(500)" class="coin coin-500 transform hover:scale-105">500</button>
+                </div>
+            </div>
+
+            <!-- 컨트롤 버튼 -->
+            <div class="flex">
+                <button onclick="resetAll()" class="w-1/3 bg-gray-400 text-white py-4 text-xl hover:bg-gray-500 transition">다시 하기</button>
+                <button onclick="calculate()" class="w-2/3 bg-green-500 text-white py-4 text-2xl font-bold hover:bg-green-600 shadow-inner transition">계산하기</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 결과 모달 (팝업) -->
+    <div id="result-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl transform scale-100 transition-transform">
+            <div class="text-6xl mb-4" id="modal-icon">🎉</div>
+            <h2 class="text-3xl font-bold mb-4" id="modal-title">계산 성공!</h2>
+            <p class="text-xl text-gray-700 mb-6" id="modal-message">거스름돈은 0원 입니다.</p>
+            <button onclick="closeModal()" class="bg-blue-500 text-white px-6 py-3 rounded-full text-xl hover:bg-blue-600 transition">확인</button>
+        </div>
+    </div>
+
+    <script>
+        let totalPrice = 0;
+        let paidAmount = 0;
+        let cartItems = [];
+
+        // TTS (음성 합성) 함수
+        function speak(text) {
+            if (!window.speechSynthesis) {
+                console.log("이 브라우저는 음성 합성을 지원하지 않습니다.");
+                return;
+            }
+            // 진행 중인 음성 취소 (중복 방지)
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ko-KR'; // 한국어 설정
+            utterance.rate = 1.0; // 속도
+            utterance.pitch = 1.0; // 높낮이
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 장바구니 추가
+        function addToCart(name, price, icon) {
+            cartItems.push({ name, price, icon });
+            totalPrice += price;
+            updateDisplay();
+            
+            // 효과음 대신 짧은 TTS나 로그
+            // speak(name + " 담았습니다."); // 너무 시끄러울 수 있어서 제외
+        }
+
+        // 돈 지불
+        function addMoney(amount) {
+            paidAmount += amount;
+            updateDisplay();
+        }
+
+        // 화면 업데이트
+        function updateDisplay() {
+            // 장바구니 목록 렌더링
+            const cartList = document.getElementById('cart-list');
+            if (cartItems.length === 0) {
+                cartList.innerHTML = '<li class="text-center text-gray-400 py-4">물건을 담아보세요!</li>';
+            } else {
+                cartList.innerHTML = cartItems.map(item => `
+                    <li class="flex justify-between items-center bg-gray-100 p-2 rounded">
+                        <span>${item.icon} ${item.name}</span>
+                        <span class="font-bold text-gray-600">${item.price.toLocaleString()}원</span>
+                    </li>
+                `).join('');
+            }
+
+            // 금액 업데이트
+            document.getElementById('total-price').innerText = totalPrice.toLocaleString();
+            document.getElementById('paid-amount').innerText = paidAmount.toLocaleString();
+        }
+
+        // 초기화
+        function resetAll() {
+            totalPrice = 0;
+            paidAmount = 0;
+            cartItems = [];
+            updateDisplay();
+            speak("처음부터 다시 시작해요.");
+        }
+
+        // 계산하기 로직
+        function calculate() {
+            if (totalPrice === 0) {
+                speak("물건을 먼저 골라주세요.");
+                showModal("🛒", "장바구니가 비었어요", "물건을 먼저 담아주세요.");
+                return;
+            }
+
+            if (paidAmount < totalPrice) {
+                // 요청하신 기능: 돈이 부족할 때 TTS 출력
+                speak("돈이 더 필요해요");
+                
+                // 시각적 피드백 (돈 내는 곳 깜빡임)
+                const paidEl = document.getElementById('paid-amount').parentElement;
+                paidEl.classList.add('bg-red-200');
+                setTimeout(() => paidEl.classList.remove('bg-red-200'), 500);
+            } else {
+                // 계산 성공
+                const change = paidAmount - totalPrice;
+                speak("계산이 완료되었습니다. 거스름돈은 " + change + "원 입니다.");
+                showModal("🎉", "참 잘했어요!", `거스름돈: ${change.toLocaleString()}원`);
+            }
+        }
+
+        // 모달창 제어
+        function showModal(icon, title, message) {
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+            // 성공 후 초기화 하려면 아래 주석 해제
+            if (document.getElementById('modal-title').innerText === "참 잘했어요!") {
+                resetAll();
+            }
+        }
+    </script>
+</body>
+</html>
